@@ -1,0 +1,28 @@
+{
+  "name": "automation-demos",
+  "version": "0.1.0",
+  "description": "可配置的请求签名封装 + 批量接口探测分级工具（零依赖，Node 18+）",
+  "type": "module",
+  "bin": {
+    "automation-demos": "./src/cli.js"
+  },
+  "scripts": {
+    "init": "node src/cli.js init",
+    "dry-run": "node src/cli.js probe --dry-run",
+    "probe": "node src/cli.js probe",
+    "genkey": "node scripts/genkey.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "automation",
+    "http-signature",
+    "api-probe",
+    "recon",
+    "toolkit"
+  ],
+  "license": "MIT",
+  "private": false
+}

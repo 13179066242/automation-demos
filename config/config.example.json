@@ -1,0 +1,78 @@
+{
+  "baseUrl": "https://api.example.com",
+  "scope": {
+    "allowedHosts": ["api.example.com"],
+    "note": "只允许探测这里列出的主机。不在白名单内的目标会被直接拒绝执行。"
+  },
+  "request": {
+    "headers": {
+      "Content-Type": "application/json;charset=UTF-8",
+      "Origin": "https://app.example.com",
+      "Referer": "https://app.example.com/",
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+      "lang": "zh-CN",
+      "timezone": "GMT+08:00",
+      "clientType": "web",
+      "versionCode": "1.0.0"
+    },
+    "auth": {
+      "token": "",
+      "uid": ""
+    }
+  },
+  "sign": {
+    "enabled": true,
+    "publicKeyFile": "public_key.example.pem",
+    "keyAlphabet": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789",
+    "keyLength": 16,
+    "keyField": "aesKey",
+    "timeField": "currentTime",
+    "signField": "sign",
+    "timeOffsetMs": 0,
+    "responseEncryptedHeader": "ecy",
+    "canonical": {
+      "order": "desc",
+      "arrayStyle": "indexed",
+      "skipNull": true
+    }
+  },
+  "probe": {
+    "concurrency": 4,
+    "timeoutMs": 10000,
+    "retries": 1,
+    "delayMs": 200
+  },
+  "classify": [
+    { "label": "sign-error", "when": { "status": 403 } },
+    { "label": "needs-auth", "when": { "bodyIncludes": "\"code\":\"401\"" } },
+    { "label": "needs-auth", "when": { "bodyIncludes": "\"code\":\"-10003\"" } },
+    { "label": "public", "when": { "status": 200 } },
+    { "label": "server-error", "when": { "statusIn": [500, 502, 503, 504] } }
+  ],
+  "targets": [
+    {
+      "name": "health",
+      "method": "GET",
+      "path": "/api/v1/health",
+      "params": {}
+    },
+    {
+      "name": "user-info",
+      "method": "GET",
+      "path": "/api/v1/user/info",
+      "params": {}
+    },
+    {
+      "name": "share-detail",
+      "method": "GET",
+      "path": "/api/v1/share/detail",
+      "params": { "shareCode": "aaaaaa" }
+    },
+    {
+      "name": "create-task",
+      "method": "POST",
+      "path": "/api/v1/task/create",
+      "params": { "title": "probe" }
+    }
+  ]
+}

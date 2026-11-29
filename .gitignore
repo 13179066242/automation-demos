@@ -1,0 +1,10 @@
+node_modules/
+output/
+*.log
+.env
+
+# 本地真实配置：包含你自己的目标域名与登录态，绝不入库
+config/config.json
+
+# 本地私钥只用于自测验签
+config/private_key*.pem
