@@ -1,14 +1,41 @@
 # automation-demos
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Node](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](package.json)
+[![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](package.json)
+[![Tests](https://img.shields.io/badge/tests-7%20passing-brightgreen.svg)](test/)
+
 一组**可以直接跑**的自动化小工具，零依赖、Node 18+。
 
 第 1 个 demo：**请求签名封装 + 批量接口探测分级**。
+
+> **一句话**：把「前端 bundle 里那套请求签名」拆成一份 JSON 配置，然后一条命令并发跑完整批接口、自动分级，输出可直接贴进工单的 Markdown 报告。换站点只改 JSON，不改代码。
 
 很多 App 的 H5 / 小程序端会把请求签名算法打包进前端 bundle，接口一多，手测就变成纯体力活。
 这个 demo 把它拆成两件事，各自可复用：
 
 1. **签名信封**（`src/sign/`）—— 把「随机对称密钥 + RSA 包裹密钥 + 摘要签名」这套模式做成配置驱动的模块，换一个站点只改 JSON 不改代码；
 2. **批量探测**（`src/probe/`）—— 并发跑一批接口，按规则表自动分级（公开 / 需登录 / 签名错 / 网络错），输出 JSON + Markdown 报告。
+
+## 30 秒速览
+
+```text
+$ npm run dry-run      # 不联网，先看将要发出的请求长什么样
+currentTime : 1795872256222
+signPlain   : 1795872256222YWFhYWFh        # 待签名串：时间戳 + base64url(参数序列化)
+headers     : aesKey=Qk3****  sign=6f1c****  # 密钥与签名已打码
+
+$ npm run probe        # 真跑：并发 + 超时 + 规则表分级
+[public      ] 200 412ms  health
+[needs-auth  ] 200 386ms  user-info
+[public      ] 200 501ms  share-detail
+[sign-error  ] 403 233ms  create-task
+→ 报告落盘：output/probe-2026-11-29T02-10-33.json 与 .md
+```
+
+- **你会用到它**：有一批接口要反复手测；接口需要签名或加密，Postman 里每次都要重算；探测结果要整理成文档给人看。
+- **它不做**：不绕过登录、不破解授权、不批量注册。仓库里的域名、公钥、字段名全部是 `example.com` 与本地生成的示例值。
+- **可靠程度**：`npm test` 覆盖签名复算、私钥解出 AES key、加解密可逆、分级规则、本地 mock 端到端、白名单越界拒绝（7 个用例全通过）。
 
 ## 它解决什么
 
@@ -33,6 +60,9 @@ npm run init
 
 # 4) 真跑（默认只允许 config 里白名单的主机）
 npm run probe
+
+# 5) 可选：跑自测（不需要联网，不需要配置）
+npm test
 ```
 
 输出在 `output/probe-<时间>.json` 与 `.md`。
